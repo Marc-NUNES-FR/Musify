@@ -57,6 +57,7 @@ class _UserSongsPageState extends State<UserSongsPage> {
   final ValueNotifier<String> _searchQueryNotifier = ValueNotifier('');
   late final TextEditingController _searchController;
   late final FocusNode _searchFocusNode;
+  bool _isDownloadingAll = false;
 
   List _getDisplayList(List songsList) {
     var list = filterSongsByQuery(songsList, _searchQueryNotifier.value);
@@ -242,6 +243,20 @@ class _UserSongsPageState extends State<UserSongsPage> {
               ],
             ),
           ),
+          if (isOfflineSongs) ...[
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [_buildLikeAllButton(colorScheme.primary)],
+            ),
+          ],
+          if (widget.page == 'liked') ...[
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [_buildDownloadAllButton(colorScheme.primary)],
+            ),
+          ],
           if (isRecentlyPlayed) ...[
             const SizedBox(height: 8),
             Row(
@@ -280,6 +295,83 @@ class _UserSongsPageState extends State<UserSongsPage> {
         const SizedBox(height: 16),
       ],
     );
+  }
+
+  Widget _buildLikeAllButton(Color primaryColor) {
+    return IconButton.filledTonal(
+      icon: Icon(FluentIcons.heart_24_filled, color: primaryColor),
+      iconSize: 24,
+      tooltip: context.l10n!.likeAllSongs,
+      onPressed: () async {
+        final offlineSongs = List<Map>.from(
+          userOfflineSongs.value.whereType<Map>(),
+        );
+        for (final song in offlineSongs) {
+          await updateSongLikeStatus(
+            song['ytid'],
+            true,
+            songData: Map<String, dynamic>.from(song),
+          );
+        }
+        if (mounted) showToast(context, context.l10n!.addedToLikedSongs);
+      },
+    );
+  }
+
+  Widget _buildDownloadAllButton(Color primaryColor) {
+    return IconButton.filledTonal(
+      icon: _isDownloadingAll
+          ? SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.4,
+                valueColor: AlwaysStoppedAnimation<Color>(primaryColor),
+              ),
+            )
+          : Icon(
+              FluentIcons.cloud_arrow_down_24_regular,
+              color: primaryColor,
+            ),
+      iconSize: 24,
+      tooltip: context.l10n!.downloadAllSongs,
+      onPressed: _isDownloadingAll ? null : _downloadAllLikedSongs,
+    );
+  }
+
+  Future<void> _downloadAllLikedSongs() async {
+    final offlineSongIds = userOfflineSongs.value
+        .map((song) => song['ytid'])
+        .toSet();
+    final songsToDownload = List<Map>.from(
+      userLikedSongsList.value.whereType<Map>(),
+    ).where((song) => !offlineSongIds.contains(song['ytid'])).toList();
+
+    if (songsToDownload.isEmpty) {
+      showToast(context, context.l10n!.allSongsAlreadyOffline);
+      return;
+    }
+
+    setState(() => _isDownloadingAll = true);
+    showToast(context, context.l10n!.downloadingSongs);
+
+    var nextSongIndex = 0;
+    Future<void> downloadWorker() async {
+      while (nextSongIndex < songsToDownload.length) {
+        final song = songsToDownload[nextSongIndex++];
+        await makeSongOffline(song);
+      }
+    }
+
+    const workerCount = 3;
+    await Future.wait([
+      for (var i = 0; i < workerCount; i++) downloadWorker(),
+    ]);
+
+    if (mounted) {
+      setState(() => _isDownloadingAll = false);
+      showToast(context, context.l10n!.songsSavedOffline);
+    }
   }
 
   Widget _buildClearRecentsButton(Color primaryColor) {
