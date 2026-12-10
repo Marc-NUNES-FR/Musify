@@ -146,16 +146,15 @@ class SettingsPage extends StatelessWidget {
             FluentIcons.data_histogram_24_regular,
             onTap: () => context.push('/settings/equalizer'),
           ),
-        if (themeMode == ThemeMode.dark)
-          CustomBar(
-            context.l10n!.pureBlackTheme,
-            FluentIcons.color_background_24_regular,
-            description: context.l10n!.pureBlackThemeDescription,
-            trailing: Switch(
-              value: usePureBlackColor.value,
-              onChanged: (value) => _togglePureBlack(context, value),
-            ),
+        CustomBar(
+          context.l10n!.pureBlackTheme,
+          FluentIcons.color_background_24_regular,
+          description: context.l10n!.pureBlackThemeDescription,
+          trailing: Switch(
+            value: usePureBlackColor.value,
+            onChanged: (value) => _togglePureBlack(context, value),
           ),
+        ),
         if (isAndroidPlatform)
           CustomBar(
             context.l10n!.dynamicColor,
@@ -903,7 +902,12 @@ class SettingsPage extends StatelessWidget {
   void _togglePureBlack(BuildContext context, bool value) {
     addOrUpdateData<bool>('settings', 'usePureBlackColor', value);
     usePureBlackColor.value = value;
-    Musify.updateAppState(context);
+    if (value && brightness != Brightness.dark) {
+      addOrUpdateData<int>('settings', 'themeIndex', ThemeMode.dark.index);
+      Musify.updateAppState(context, newThemeMode: ThemeMode.dark);
+    } else {
+      Musify.updateAppState(context);
+    }
     showToast(context, context.l10n!.settingChangedMsg);
   }
 
