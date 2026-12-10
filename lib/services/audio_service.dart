@@ -1044,6 +1044,7 @@ class MusifyAudioHandler extends BaseAudioHandler implements AndroidAutoHost {
   }) async {
     final queueSong = _queueEntryIds.createSong(song);
     queueSong[flagName] = true;
+    queueSong['isFromPlaylist'] = false;
     _queueList.insert(insertIndex, queueSong);
 
     final isFirstSong = _currentQueueIndex < 0;
@@ -1125,6 +1126,7 @@ class MusifyAudioHandler extends BaseAudioHandler implements AndroidAutoHost {
         final song = songs[i];
         if (song['ytid'] != null && song['ytid'].toString().isNotEmpty) {
           final queueSong = _queueEntryIds.createSong(song);
+          queueSong['isFromPlaylist'] = true;
           if (replace) {
             newSongs.add(queueSong);
             if (startIndex == i) startSong = queueSong;

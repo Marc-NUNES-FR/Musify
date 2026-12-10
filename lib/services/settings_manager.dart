@@ -41,7 +41,7 @@ final useSystemColor = ValueNotifier<bool>(
 );
 
 final usePureBlackColor = ValueNotifier<bool>(
-  Hive.box('settings').get('usePureBlackColor', defaultValue: false),
+  Hive.box('settings').get('usePureBlackColor', defaultValue: true),
 );
 
 final offlineMode = ValueNotifier<bool>(
@@ -156,7 +156,7 @@ void reloadSettingsFromStorage() {
   useSystemColor.value = settings.get('useSystemColor', defaultValue: true);
   usePureBlackColor.value = settings.get(
     'usePureBlackColor',
-    defaultValue: false,
+    defaultValue: true,
   );
   offlineMode.value = settings.get('offlineMode', defaultValue: false);
   wrappedEnabled.value = settings.get('wrappedEnabled', defaultValue: true);
