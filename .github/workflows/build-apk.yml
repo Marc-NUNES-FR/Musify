@@ -40,16 +40,16 @@ jobs:
 
       - name: Decode signing keystore
         env:
-          KEYSTORE2: ${{ secrets.KEYSTORE2 }}
-          KEY_STORE: ${{ secrets.KEY_STORE }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          SIGNING_KEYSTORE_PASSWORD: ${{ secrets.SIGNING_KEYSTORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: |
-          if [ -n "$KEYSTORE2" ]; then
-            echo "$KEYSTORE2" | base64 --decode > android/app/key.jks
-            echo "keyPassword=$KEY_STORE" > ${{ env.PROPERTIES_PATH }}
-            echo "storePassword=$KEY_PASSWORD" >> ${{ env.PROPERTIES_PATH }}
-            echo "keyAlias=$KEY_ALIAS" >> ${{ env.PROPERTIES_PATH }}
+          if [ -n "$SIGNING_KEYSTORE_BASE64" ]; then
+            echo "$SIGNING_KEYSTORE_BASE64" | base64 --decode > android/app/key.jks
+            echo "keyPassword=$SIGNING_KEY_PASSWORD" > ${{ env.PROPERTIES_PATH }}
+            echo "storePassword=$SIGNING_KEYSTORE_PASSWORD" >> ${{ env.PROPERTIES_PATH }}
+            echo "keyAlias=$SIGNING_KEY_ALIAS" >> ${{ env.PROPERTIES_PATH }}
             echo "KEYSTORE_CONFIGURED=true" >> $GITHUB_ENV
           else
             echo "No signing keystore configured, only the debug APK will be built"
